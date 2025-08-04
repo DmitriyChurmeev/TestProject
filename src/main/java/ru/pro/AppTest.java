@@ -23,12 +23,12 @@ public class AppTest {
     }
 
     @BeforeTest
-    public static void beforeTest() {
+    public void beforeTest() {
         System.out.println("before Test");
     }
 
     @AfterTest
-    public static void afterTest() {
+    public void afterTest() {
         System.out.println("After Test");
     }
 

@@ -12,26 +12,26 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.lang.reflect.Parameter;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class TestRunner {
+
+    private static Set<Class> ANNOTATIONS = Set.of(CsvSource.class, Test.class, BeforeSuite.class, AfterSuite.class, BeforeTest.class, AfterTest.class);
 
     public static void runTests(Class classForTest) {
         try {
             Constructor<?> constructor = classForTest.getDeclaredConstructor();
             Object instance = constructor.newInstance();
             Method[] methods = classForTest.getMethods();
+            Map<Class, List<Method>> methodsWiAnnotationMap = getMethodsWiAnnotationMap(methods);
+            Optional<Method> afterSuite = getOneStaticMethodByAnnotation(methodsWiAnnotationMap.get(AfterSuite.class));
+            Optional<Method> beforeSuite = getOneStaticMethodByAnnotation(methodsWiAnnotationMap.get(BeforeSuite.class));
 
-            Optional<Method> afterSuite = getOneStaticMethodByAnnotation(methods, AfterSuite.class);
-            Optional<Method> beforeSuite = getOneStaticMethodByAnnotation(methods, BeforeSuite.class);
+            Optional<Method> afterMethod = getOneMethodByAnnotation(methodsWiAnnotationMap.get(AfterTest.class));
+            Optional<Method> beforeMethod = getOneMethodByAnnotation(methodsWiAnnotationMap.get(BeforeTest.class));
 
-            Optional<Method> afterMethod = getOneStaticMethodByAnnotation(methods, AfterTest.class);
-            Optional<Method> beforeMethod = getOneStaticMethodByAnnotation(methods, BeforeTest.class);
 
             if (beforeSuite.isPresent()) {
                 beforeSuite.get().invoke(instance, null);
@@ -45,7 +45,7 @@ public class TestRunner {
                 afterSuite.get().invoke(instance, null);
             }
 
-            for (Method method: getAnnotationMethod(methods, CsvSource.class)) {
+            for (Method method: methodsWiAnnotationMap.get(CsvSource.class)) {
                 runCsvMethod(instance, method);
             }
 
@@ -139,28 +139,55 @@ public class TestRunner {
     }
 
 
-    private static Optional<Method> getOneStaticMethodByAnnotation(Method[] methods, Class annotationClass) {
-        List<Method> methodList = Stream.of(methods)
-                .filter(m -> m.isAnnotationPresent(annotationClass))
-                .collect(Collectors.toList());
+    private static Optional<Method> getOneStaticMethodByAnnotation(List<Method> methods) {
+        Optional<Method> method = getOneMethodByAnnotation(methods);
 
-        if (methodList.isEmpty()) {
+        if (method.isEmpty()) {
+            return Optional.empty();
+        }
+
+        Method annotationMethod = method.get();
+
+        if (!Modifier.isStatic(annotationMethod.getModifiers())) {
+            throw new RuntimeException(String.format("Метод с %s должен быть статическим", annotationMethod.getName()));
+        }
+
+        return Optional.of(annotationMethod);
+    }
+
+    private static Optional<Method> getOneMethodByAnnotation(List<Method> methodList) {
+
+        if (methodList ==null || methodList.isEmpty()) {
             return Optional.empty();
         }
 
         if (methodList.size() > 1) {
-            throw new RuntimeException("Метод с @AfterSuite больше одного");
+            throw new RuntimeException("Метод с аннотацией больше одного");
         }
 
-        Method method = methodList.get(0);
-
-        if (!Modifier.isStatic(method.getModifiers())) {
-            throw new RuntimeException("Метод с @AfterSuite должен быть статическим");
-        }
-
-        return Optional.of(method);
+        return Optional.of(methodList.get(0));
     }
 
+    private static Map<Class, List<Method>> getMethodWiAnnotationMap(Method method) {
 
+        Map<Class, List<Method>> mapAnnotation = new HashMap<>();
+        for (Class annotation : ANNOTATIONS) {
+            if (method.isAnnotationPresent(annotation)) {
+                mapAnnotation.put(annotation, mapAnnotation.getOrDefault(annotation, Arrays.asList(method)));
+            }
+        }
+
+        return mapAnnotation;
+    }
+
+    private static Map<Class, List<Method>> getMethodsWiAnnotationMap(Method[] method) {
+
+        Map<Class, List<Method>> mapAnnotation = new HashMap<>();
+        for (Method method1 : method) {
+            mapAnnotation.putAll(getMethodWiAnnotationMap(method1));
+        }
+
+        return mapAnnotation;
+    }
 
 }
