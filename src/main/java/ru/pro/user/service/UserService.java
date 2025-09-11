@@ -3,7 +3,7 @@ package ru.pro.user.service;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import ru.pro.user.entity.UserEntity;
-import ru.pro.user.mapper.UserMapper;
+import ru.pro.user.model.mapper.UserMapper;
 import ru.pro.user.model.User;
 import ru.pro.user.repository.UserRepository;
 
