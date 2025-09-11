@@ -1,4 +1,4 @@
-package ru.pro.user.mapper;
+package ru.pro.user.model.mapper;
 
 import org.springframework.stereotype.Service;
 import ru.pro.user.entity.UserEntity;
