@@ -1,22 +1,18 @@
 package ru.pro.user.rest.controllers;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import ru.pro.product.model.Product;
 import ru.pro.product.rest.dto.ProductDto;
 import ru.pro.product.rest.dto.mapper.ProductDtoMapper;
 import ru.pro.product.service.ProductService;
-import ru.pro.user.model.User;
 import ru.pro.user.rest.dto.UserDto;
 import ru.pro.user.rest.dto.mapper.UserDtoMapper;
 import ru.pro.user.service.UserService;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -42,11 +38,9 @@ public class UserController {
         this.productDtoMapper = productDtoMapper;
     }
 
-    @PostMapping
-    public void create(@RequestBody UserDto userDto) {
-        userService.createUser(userDto.getUsername());
-    }
-
+    /**
+     * Метод для получения пользователя по id
+     */
     @GetMapping("/{id}")
     public ResponseEntity<UserDto> getById(@PathVariable("id") Long id) {
         return userService.getUserById(id)
@@ -55,11 +49,23 @@ public class UserController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    /**
+     * Метод для получения списка продуктов по id пользователя
+     */
     @GetMapping("/{id}/products")
     public ResponseEntity<List<ProductDto>> getByUserId(@PathVariable("id") Long id) {
         List<ProductDto> productDtos = productService.getByUserId(id).stream()
                 .map(productDtoMapper::mapDto)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(productDtos);
+    }
+
+    /**
+     * Метод для обновления баланса продукта для клиента
+     */
+    @GetMapping("/balance/{id}/{balance}")
+    public void updateProductBalance(@PathVariable("id") Long id,
+                                     @PathVariable("balance") BigDecimal balance) {
+        productService.updateProductBalance(id, balance);
     }
 }
