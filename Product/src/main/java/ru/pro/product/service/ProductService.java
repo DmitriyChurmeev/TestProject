@@ -53,5 +53,9 @@ public class ProductService {
                 .map(productMapper::mapEntity)
                 .collect(Collectors.toList());
     }
+
+    public void updateProductBalance(Long id, BigDecimal balance) {
+        productRepository.updateProductBalance(id, balance);
+    }
 }
 
