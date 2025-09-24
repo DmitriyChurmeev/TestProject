@@ -16,17 +16,17 @@ public interface UserLimitRepository extends JpaRepository<UserLimitEntity, Long
     Optional<UserLimitEntity> findByUserId(Long userId);
 
     /**
-     * Сброс лимита для всех пользователей
-     */
-    @Modifying
-    @Query("UPDATE UserLimitEntity ul SET ul.currentDailyLimit = :newDailyLimit WHERE AND ul.currentDailyLimit < :newDailyLimit")
-    int resetDailyLimits(@Param("newDailyLimit") BigDecimal newDailyLimit);
-
-    /**
      * Изменение лимита для пользователя
      */
     @Modifying
     @Query("UPDATE UserLimitEntity ul SET ul.currentDailyLimit = ul.currentDailyLimit - :amount WHERE ul.userId = :userId AND ul.currentDailyLimit >= :amount")
     int decreaseLimit(@Param("userId") Long userId, @Param("amount") BigDecimal amount);
+
+    /**
+     * Сброс лимита для всех пользователей
+     */
+    @Modifying
+    @Query("UPDATE UserLimitEntity ul SET ul.currentDailyLimit = :newDailyLimit")
+    int resetDailyLimits(@Param("newDailyLimit") BigDecimal newDailyLimit);
 
 }

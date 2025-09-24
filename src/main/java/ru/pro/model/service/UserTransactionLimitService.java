@@ -1,6 +1,6 @@
 package ru.pro.model.service;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.pro.model.dto.UserPaymentLimitResponse;
@@ -13,10 +13,16 @@ import java.math.BigDecimal;
 import java.util.Optional;
 
 @Service
-public class PaymentLimitService {
+public class UserTransactionLimitService {
 
-    @Autowired
-    private UserLimitRepository userLimitRepository;
+    private final UserLimitRepository userLimitRepository;
+
+    @Value("${default-user-limit}")
+    private BigDecimal defaultDailyLimit;
+
+    public UserTransactionLimitService(UserLimitRepository userLimitRepository) {
+        this.userLimitRepository = userLimitRepository;
+    }
 
     public UserPaymentLimitResponse getUserLimit(Long userId) {
         UserLimitEntity userLimit = getUserLimitEntity(userId);
@@ -66,46 +72,11 @@ public class PaymentLimitService {
 
     private UserLimitEntity getUserLimitEntity(Long userId) {
         Optional<UserLimitEntity> userLimitOpt = userLimitRepository.findByUserId(userId);
-        UserLimitEntity userLimit;
-
-        if (userLimitOpt.isPresent()) {
-            return createNewUserLimit(userId);
-        }
-
-        userLimit = userLimitOpt.get();
-        userLimit.setCurrentDailyLimit(userLimit.getDailyLimit());
-
-        return userLimit;
-    }
-
-    @Transactional
-    public UserPaymentResponse restoreLimit(UserPaymentRequest paymentRequest) {
-        Long userId = paymentRequest.getUserId();
-
-        Optional<UserLimitEntity> userLimitOpt = userLimitRepository.findByUserId(userId);
-        if (userLimitOpt.isEmpty()) {
-            UserLimitEntity newUserLimit = createNewUserLimit(userId);
-            return new UserPaymentResponse(
-                    true,
-                    "Payment user limit restored",
-                    newUserLimit.getCurrentDailyLimit(),
-                    paymentRequest.getTransactionId()
-            );
-        }
-
-        UserLimitEntity userLimit = userLimitOpt.get();
-        userLimit.setCurrentDailyLimit(userLimit.getDailyLimit());
-
-        return new UserPaymentResponse(
-                true,
-                "Payment user Limit restored",
-                userLimit.getCurrentDailyLimit(),
-                paymentRequest.getTransactionId()
-        );
+        return userLimitOpt.orElseGet(() -> createNewUserLimit(userId));
     }
 
     private UserLimitEntity createNewUserLimit(Long userId) {
-        UserLimitEntity newUserLimit = new UserLimitEntity(userId, null);
+        UserLimitEntity newUserLimit = new UserLimitEntity(userId, defaultDailyLimit);
         return userLimitRepository.save(newUserLimit);
     }
 }

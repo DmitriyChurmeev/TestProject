@@ -1,6 +1,5 @@
 package ru.pro.model.dto;
 
-import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
 
 import java.math.BigDecimal;
@@ -11,7 +10,6 @@ public class UserPaymentRequest {
     private Long userId;
 
     @NotNull
-    @DecimalMin(value = "0.01")
     private BigDecimal amount;
 
     private String transactionId;

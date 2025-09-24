@@ -10,7 +10,7 @@ import jakarta.persistence.Table;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "user_limit")
+@Table(name = "user_limits")
 public class UserLimitEntity {
 
     @Id
@@ -31,6 +31,8 @@ public class UserLimitEntity {
         this.dailyLimit = dailyLimit;
         this.currentDailyLimit = dailyLimit;
     }
+
+    public UserLimitEntity() {}
 
     public Long getId() {
         return id;

@@ -1,5 +1,6 @@
 package ru.pro.model.service;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -10,7 +11,9 @@ import java.math.BigDecimal;
 @Component
 public class UserPaymentScheduled {
 
-    private static final BigDecimal DEFAULT_DAILY_LIMIT = new BigDecimal("10000.00");
+    @Value("${default-user-limit}")
+    private BigDecimal defaultDailyLimit;
+
     private final UserLimitRepository userLimitRepository;
 
     public UserPaymentScheduled(UserLimitRepository userLimitRepository) {
@@ -20,6 +23,6 @@ public class UserPaymentScheduled {
     @Transactional
     @Scheduled(cron = "0 0 0 * * ?")
     public void resetAllDailyLimits() {
-        userLimitRepository.resetDailyLimits(DEFAULT_DAILY_LIMIT);
+        userLimitRepository.resetDailyLimits(defaultDailyLimit);
     }
 }

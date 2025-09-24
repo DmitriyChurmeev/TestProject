@@ -1,27 +1,29 @@
 package ru.pro.rest;
 
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ru.pro.model.dto.UserPaymentLimitResponse;
 import ru.pro.model.dto.UserPaymentRequest;
 import ru.pro.model.dto.UserPaymentResponse;
-import ru.pro.model.service.PaymentLimitService;
+import ru.pro.model.service.UserTransactionLimitService;
 
 @RestController
 @RequestMapping("/payment")
 public class UserPaymentController {
 
-    @Autowired
-    private PaymentLimitService paymentLimitService;
+    private final UserTransactionLimitService userTransactionLimitService;
+
+    public UserPaymentController(UserTransactionLimitService userTransactionLimitService) {
+        this.userTransactionLimitService = userTransactionLimitService;
+    }
 
     /**
      * Получение информации о лимите клента
      */
     @GetMapping("/{userId}")
     public ResponseEntity<UserPaymentLimitResponse> getUserLimit(@PathVariable Long userId) {
-        UserPaymentLimitResponse response = paymentLimitService.getUserLimit(userId);
+        UserPaymentLimitResponse response = userTransactionLimitService.getUserLimit(userId);
         return ResponseEntity.ok(response);
     }
 
@@ -30,16 +32,7 @@ public class UserPaymentController {
      */
     @PostMapping("/pay")
     public ResponseEntity<UserPaymentResponse> processPayment(@Valid @RequestBody UserPaymentRequest paymentRequest) {
-        UserPaymentResponse response = paymentLimitService.processPayment(paymentRequest);
-        return ResponseEntity.ok(response);
-    }
-
-    /**
-     * Сброс лимита для клиента
-     */
-    @PostMapping("/restore")
-    public ResponseEntity<UserPaymentResponse> restoreLimit(@Valid @RequestBody UserPaymentRequest paymentRequest) {
-        UserPaymentResponse response = paymentLimitService.restoreLimit(paymentRequest);
+        UserPaymentResponse response = userTransactionLimitService.processPayment(paymentRequest);
         return ResponseEntity.ok(response);
     }
 }
